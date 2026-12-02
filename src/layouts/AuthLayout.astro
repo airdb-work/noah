@@ -1,0 +1,78 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import ThemeToggle from '@/components/ThemeToggle';
+
+interface Props {
+  title?: string;
+}
+
+const { title = '账户认证 — Noah Control Plane' } = Astro.props;
+---
+
+<BaseLayout title={title}>
+  <div class="grid min-h-screen lg:grid-cols-2">
+    <!-- Left Minimalist Showcase Panel -->
+    <div class="bg-doc-grid relative hidden flex-col justify-between border-r border-zinc-200 bg-zinc-50 p-10 lg:flex dark:border-zinc-800 dark:bg-zinc-950">
+      <div class="flex items-center justify-between">
+        <BrandLogo showBadge />
+        <span class="rounded-full border border-zinc-200 bg-white px-2.5 py-1 font-mono text-[11px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          v0.0.4 · Static Control UI
+        </span>
+      </div>
+
+      <div class="my-auto max-w-md space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          全部 4 个核心区域运行正常
+        </div>
+
+        <h2 class="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          声明式编排，像读文档一样掌控你的全局控制面。
+        </h2>
+
+        <p class="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+          Noah 控制面将集群拓扑、配置版本分发、实时日志流与零信任策略整合到一套克制、清晰的现代 SaaS 界面之中。
+        </p>
+
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/70">
+          <div class="mb-2 flex items-center justify-between font-mono text-[11px] text-zinc-400">
+            <span>noahctl status --workspace airdb</span>
+            <span class="text-emerald-600 dark:text-emerald-400">OK · 14ms</span>
+          </div>
+          <pre class="font-mono text-xs leading-6 text-zinc-700 dark:text-zinc-300"><code>SERVICES   6 active (16/17 replicas ready)
+GATEWAY    edge.noah.airdb.dev (TLS 1.3)
+SYNC REV   #4821 converged across 4 regions</code></pre>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <span>© {new Date().getFullYear()} Noah Control Plane</span>
+        <div class="flex items-center gap-4">
+          <a href="/" class="hover:text-zinc-950 dark:hover:text-zinc-100">返回首页</a>
+          <a href="/docs" class="hover:text-zinc-950 dark:hover:text-zinc-100">架构文档</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Auth Form Column -->
+    <div class="flex flex-col bg-white dark:bg-zinc-950">
+      <div class="flex h-14 items-center justify-between px-6">
+        <div class="lg:hidden">
+          <BrandLogo />
+        </div>
+        <a
+          href="/"
+          class="hidden text-xs font-medium text-zinc-500 hover:text-zinc-950 lg:inline-flex dark:text-zinc-400 dark:hover:text-zinc-100"
+        >
+          ← 返回首页
+        </a>
+        <ThemeToggle client:load />
+      </div>
+
+      <div class="flex flex-1 items-center justify-center px-6 py-12">
+        <slot />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

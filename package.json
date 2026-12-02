@@ -1,0 +1,28 @@
+{
+  "name": "noah-web",
+  "type": "module",
+  "version": "0.0.4",
+  "private": true,
+  "description": "Noah Control Plane Web UI (Astro + Tailwind CSS + React)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "@tailwindcss/vite": "^4.0.9",
+    "astro": "7.4.14",
+    "lucide-react": "^0.477.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.9"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.3"
+  }
+}

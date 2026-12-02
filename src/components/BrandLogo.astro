@@ -1,0 +1,30 @@
+---
+interface Props {
+  href?: string;
+  showBadge?: boolean;
+}
+
+const { href = '/', showBadge = false } = Astro.props;
+---
+
+<a href={href} class="inline-flex items-center gap-2.5 group">
+  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white shadow-xs transition-transform group-hover:scale-[1.03] dark:bg-zinc-50 dark:text-zinc-950">
+    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none">
+      <path
+        d="M6.5 18V6H9.1L15.1 13.7V6H17.5V18H14.9L8.9 10.3V18H6.5Z"
+        fill="currentColor"
+      />
+      <circle cx="19" cy="5.5" r="2" class="fill-blue-500" />
+    </svg>
+  </span>
+  <span class="flex items-center gap-2">
+    <span class="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+      Noah
+    </span>
+    {showBadge && (
+      <span class="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+        Control Plane
+      </span>
+    )}
+  </span>
+</a>

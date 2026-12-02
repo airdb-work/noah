@@ -1,0 +1,102 @@
+---
+import ConsoleLayout from '@/layouts/ConsoleLayout.astro';
+import ServiceDetailTabs from '@/components/ServiceDetailTabs';
+import { MOCK_SERVICES, STATUS_META, type ServiceInstance } from '@/data/mock';
+
+export function getStaticPaths() {
+  return MOCK_SERVICES.map((service) => ({
+    params: { id: service.id },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: ServiceInstance;
+}
+
+const { service } = Astro.props;
+const statusMeta = STATUS_META[service.status];
+---
+
+<ConsoleLayout
+  title={`${service.name} — 服务详情 · Noah`}
+  activeMenu="services"
+  breadcrumbs={[
+    { label: '控制台', href: '/console' },
+    { label: '服务实例', href: '/console/services' },
+    { label: service.id },
+  ]}
+>
+  <!-- Service Detail Header Card -->
+  <div class="mb-6 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            {service.name}
+          </h1>
+          <span
+            class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+          >
+            <span class={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}></span>
+            {statusMeta.label}
+          </span>
+          <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+            {service.version}
+          </span>
+        </div>
+
+        <p class="max-w-2xl text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+          {service.description}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-zinc-500">
+          <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+            {service.endpoint}
+          </span>
+          <span>{service.env}</span>
+          <span>·</span>
+          <span>{service.region}</span>
+        </div>
+      </div>
+
+      <a
+        href="/console/services"
+        class="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+      >
+        ← 返回列表
+      </a>
+    </div>
+
+    <!-- Inline Metric Strip -->
+    <div class="mt-5 grid grid-cols-2 gap-3 border-t border-zinc-100 pt-4 sm:grid-cols-4 dark:border-zinc-800/80">
+      <div>
+        <div class="text-[11px] text-zinc-500">就绪副本</div>
+        <div class="mt-0.5 font-mono text-base font-semibold text-zinc-950 dark:text-zinc-50">
+          {service.replicas.ready} / {service.replicas.desired}
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] text-zinc-500">P99 延迟</div>
+        <div class="mt-0.5 font-mono text-base font-semibold text-zinc-950 dark:text-zinc-50">
+          {service.p99LatencyMs > 0 ? `${service.p99LatencyMs} ms` : '—'}
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] text-zinc-500">实时吞吐</div>
+        <div class="mt-0.5 font-mono text-base font-semibold text-zinc-950 dark:text-zinc-50">
+          {service.rps > 0 ? `${service.rps.toLocaleString()} rps` : '0 rps'}
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] text-zinc-500">CPU / 内存均值</div>
+        <div class="mt-0.5 font-mono text-base font-semibold text-zinc-950 dark:text-zinc-50">
+          {service.cpuUsage}% / {service.memoryUsage}%
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Tabs Island -->
+  <ServiceDetailTabs client:load service={service} />
+</ConsoleLayout>

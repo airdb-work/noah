@@ -1,0 +1,24 @@
+---
+import ConsoleLayout from '@/layouts/ConsoleLayout.astro';
+import ServiceListPanel from '@/components/ServiceListPanel';
+---
+
+<ConsoleLayout
+  title="服务实例列表 — Noah Control Plane"
+  activeMenu="services"
+  breadcrumbs={[
+    { label: '控制台', href: '/console' },
+    { label: '服务实例' },
+  ]}
+>
+  <div class="mb-6">
+    <h1 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+      服务实例
+    </h1>
+    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+      查看并管理 Noah 控制面下的全部微服务与基础组件，支持按状态、环境筛选及点击进入详情页。
+    </p>
+  </div>
+
+  <ServiceListPanel client:load />
+</ConsoleLayout>

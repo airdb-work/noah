@@ -1,0 +1,284 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import CodeTabs from '@/components/CodeTabs';
+import { MOCK_SERVICES, STATUS_META } from '@/data/mock';
+
+const quickstartTabs = [
+  {
+    id: 'cli',
+    label: 'CLI 快速部署',
+    language: 'bash',
+    code: `# 1. 绑定 Noah 控制面环境
+noahctl login --endpoint https://api.noah.airdb.dev
+
+# 2. 查看当前工作区下的服务拓扑
+noahctl service ls --env production
+
+# 3. 推送声明式配置并执行灰度同步
+noahctl apply -f ./manifests/noah-gateway.yaml --canary`,
+  },
+  {
+    id: 'api',
+    label: 'REST API 约定',
+    language: 'bash',
+    code: `# 前后端分离标准 REST 请求（后续接入后端时启用）
+curl -X GET "https://api.noah.airdb.dev/api/v1/services" \\
+  -H "Authorization: Bearer $NOAH_TOKEN" \\
+  -H "Accept: application/json"`,
+  },
+  {
+    id: 'sdk',
+    label: '前端请求封装',
+    language: 'ts',
+    code: `// src/lib/api.ts 已预留统一前后端分离适配层
+import { apiRequest } from '@/lib/api';
+
+export async function fetchServices(env = 'production') {
+  return apiRequest('/services', { params: { env } });
+}`,
+  },
+];
+
+const capabilities = [
+  {
+    index: '01',
+    title: '统一控制面编排',
+    desc: '在一个极简工作台内集中管理网关、调度器、配置分发与审计管道，状态一目了然。',
+  },
+  {
+    index: '02',
+    title: '声明式配置与版本追踪',
+    desc: 'YAML 清单视图、环境变量密钥遮罩与秒级灰度同步，降低运维心智负担。',
+  },
+  {
+    index: '03',
+    title: '前后端彻底分离',
+    desc: '基于 Astro 静态输出与 React 交互孤岛，构建产物可直接部署至 CDN / Nginx，按需对接后端 API。',
+  },
+  {
+    index: '04',
+    title: '极简文档级信息密度',
+    desc: '借鉴现代技术文档排版秩序：清晰层级、等宽技术标注、快捷键 ⌘K 全局直达。',
+  },
+];
+---
+
+<SiteLayout
+  title="Noah Control Plane — 现代 SaaS 极简控制面"
+  activeNav="home"
+>
+  <!-- Hero Section -->
+  <section class="bg-doc-grid relative overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/40 via-white/80 to-white dark:from-zinc-950/30 dark:via-zinc-950/80 dark:to-zinc-950"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
+      <div class="mx-auto max-w-3xl text-center">
+        <a
+          href="/docs"
+          class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 shadow-2xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+          <span>Noah Control Plane v0.0.4</span>
+          <span class="text-zinc-300 dark:text-zinc-700">|</span>
+          <span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">Astro + Tailwind + React</span>
+        </a>
+
+        <h1 class="mt-6 text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl lg:text-[54px] lg:leading-[1.12] dark:text-zinc-50">
+          克制而高效的分布式控制面
+        </h1>
+
+        <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-zinc-600 sm:text-lg dark:text-zinc-400">
+          将服务编排、节点观测、声明式配置与技术文档融合在同一套现代 SaaS 视觉语言中。前后端分离架构，轻量静态交付，开箱即用。
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/console"
+            class="inline-flex h-10 items-center justify-center rounded-lg bg-zinc-950 px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          >
+            进入控制台
+          </a>
+          <a
+            href="/console/services"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            查看服务列表
+          </a>
+          <a
+            href="/docs"
+            class="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            阅读极简文档 →
+          </a>
+        </div>
+      </div>
+
+      <!-- Control Plane Live UI Preview Frame -->
+      <div class="mx-auto mt-14 max-w-5xl">
+        <div class="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xl shadow-zinc-950/[0.04] dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none">
+          <!-- Window Top Bar -->
+          <div class="flex items-center justify-between border-b border-zinc-200 bg-zinc-50/90 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
+            <div class="flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
+            </div>
+            <div class="rounded-md border border-zinc-200 bg-white px-3 py-0.5 font-mono text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+              noah.airdb.dev / console / services
+            </div>
+            <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              6 services
+            </span>
+          </div>
+
+          <!-- Miniature Console Preview Body -->
+          <div class="grid md:grid-cols-12">
+            <div class="hidden border-r border-zinc-200/80 bg-zinc-50/40 p-4 md:col-span-3 md:block dark:border-zinc-800/80 dark:bg-zinc-900/30">
+              <div class="rounded-lg border border-zinc-200 bg-white px-2.5 py-2 font-mono text-[11px] font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+                airdb / production
+              </div>
+              <div class="mt-4 space-y-1 text-xs">
+                <a href="/console" class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
+                  概览总览
+                </a>
+                <a href="/console/services" class="block rounded-md bg-zinc-100 px-2.5 py-1.5 font-medium text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50">
+                  服务实例
+                </a>
+                <a href="/console/services/noah-gateway" class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
+                  节点拓扑
+                </a>
+                <a href="/docs" class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
+                  API 文档
+                </a>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 md:col-span-9">
+              <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+                  <div class="text-[11px] text-zinc-500">活跃副本</div>
+                  <div class="mt-1 font-mono text-lg font-semibold text-zinc-950 dark:text-zinc-50">16 / 17</div>
+                </div>
+                <div class="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+                  <div class="text-[11px] text-zinc-500">集群 P99</div>
+                  <div class="mt-1 font-mono text-lg font-semibold text-zinc-950 dark:text-zinc-50">24 ms</div>
+                </div>
+                <div class="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+                  <div class="text-[11px] text-zinc-500">配置版本</div>
+                  <div class="mt-1 font-mono text-lg font-semibold text-blue-600 dark:text-blue-400">rev #4821</div>
+                </div>
+              </div>
+
+              <div class="mt-4 divide-y divide-zinc-100 rounded-lg border border-zinc-200/80 dark:divide-zinc-800/80 dark:border-zinc-800">
+                {MOCK_SERVICES.slice(0, 4).map((svc) => {
+                  const meta = STATUS_META[svc.status];
+                  return (
+                    <a
+                      href={`/console/services/${svc.id}`}
+                      class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
+                    >
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <span class={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}></span>
+                        <span class="truncate font-medium text-zinc-900 dark:text-zinc-100">{svc.name}</span>
+                        <span class="hidden font-mono text-[11px] text-zinc-400 sm:inline">{svc.region}</span>
+                      </div>
+                      <div class="flex shrink-0 items-center gap-3 font-mono text-[11px] text-zinc-500">
+                        <span>{svc.replicas.ready}/{svc.replicas.desired}</span>
+                        <span class="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                          {svc.version}
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Capabilities Grid -->
+  <section class="border-b border-zinc-200/80 py-20 dark:border-zinc-800/80">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <div class="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
+          DESIGN PRINCIPLES
+        </div>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+          为清晰度与工程效率而打磨
+        </h2>
+        <p class="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+          去除冗余装饰，让状态、指标、配置清单与操作路径像一份结构严谨的技术文档一样直观可读。
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-800">
+        {capabilities.map((cap) => (
+          <div class="bg-white p-6 dark:bg-zinc-950">
+            <div class="font-mono text-xs font-medium text-zinc-400">{cap.index}</div>
+            <h3 class="mt-3 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+              {cap.title}
+            </h3>
+            <p class="mt-2 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
+              {cap.desc}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimalist Docs & Quickstart Section -->
+  <section class="py-20">
+    <div class="mx-auto grid max-w-7xl items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div class="lg:col-span-5">
+        <div class="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
+          DECOUPLED ARCHITECTURE
+        </div>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+          先完成视觉与交互，随时平滑接入后端 API
+        </h2>
+        <p class="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+          项目采用 Astro 静态输出模式，已内置统一的 <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-900 dark:bg-zinc-900 dark:text-zinc-200">src/lib/api.ts</code> 请求适配层与环境变量模板。前端与后端完全解耦，可独立构建与发布。
+        </p>
+
+        <ul class="mt-6 space-y-3 text-xs text-zinc-600 dark:text-zinc-400">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-950 dark:bg-zinc-100"></span>
+            <span>涵盖首页、控制台总览、服务列表、服务详情、极简文档及登录注册全套页面</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-950 dark:bg-zinc-100"></span>
+            <span>内置全局 <code class="font-mono">⌘K</code> 快捷命令面板、明暗主题切换与响应式布局</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-950 dark:bg-zinc-100"></span>
+            <span>数据模型与视图组件清晰分层，后续接入真实接口无需重构页面结构</span>
+          </li>
+        </ul>
+
+        <div class="mt-7 flex items-center gap-3">
+          <a
+            href="/docs"
+            class="inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-4 text-xs font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            查看完整文档
+          </a>
+          <a
+            href="/register"
+            class="inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            预览注册流程 →
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <CodeTabs client:load title="Quickstart" tabs={quickstartTabs} />
+      </div>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,245 @@
+---
+import ConsoleLayout from '@/layouts/ConsoleLayout.astro';
+import TrafficChart from '@/components/TrafficChart';
+import { MOCK_SERVICES, RECENT_ACTIVITIES, STATUS_META } from '@/data/mock';
+
+const runningCount = MOCK_SERVICES.filter((s) => s.status === 'running').length;
+const totalReady = MOCK_SERVICES.reduce((acc, s) => acc + s.replicas.ready, 0);
+const totalDesired = MOCK_SERVICES.reduce((acc, s) => acc + s.replicas.desired, 0);
+const totalRps = MOCK_SERVICES.reduce((acc, s) => acc + s.rps, 0);
+
+const kpis = [
+  {
+    label: '运行中服务',
+    value: `${runningCount} / ${MOCK_SERVICES.length}`,
+    delta: '1 同步中 · 1 告警',
+    tone: 'neutral',
+  },
+  {
+    label: '活跃工作副本',
+    value: `${totalReady} / ${totalDesired}`,
+    delta: '跨 4 个区域部署',
+    tone: 'positive',
+  },
+  {
+    label: '控制面平均 P99',
+    value: '24 ms',
+    delta: '-12.4% 较昨日',
+    tone: 'positive',
+  },
+  {
+    label: '实时聚合吞吐',
+    value: `${(totalRps / 1000).toFixed(1)}k rps`,
+    delta: '峰值 42.1k rps',
+    tone: 'neutral',
+  },
+];
+
+const regions = [
+  { name: 'ap-east-1', desc: '香港主区域', load: 62, healthy: true },
+  { name: 'ap-northeast-1', desc: '东京边缘区', load: 44, healthy: true },
+  { name: 'us-west-2', desc: '俄勒冈遥测区', load: 81, healthy: false },
+  { name: 'eu-central-1', desc: '法兰克福沙箱', load: 12, healthy: true },
+];
+---
+
+<ConsoleLayout
+  title="控制台总览 — Noah Control Plane"
+  activeMenu="overview"
+  breadcrumbs={[{ label: 'airdb / production', href: '/console' }, { label: '概览总览' }]}
+>
+  <!-- Page Header -->
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        控制面概览
+      </h1>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        实时汇总工作区服务健康状态、配置同步负载与最新控制面审计事件。
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a
+        href="/docs"
+        class="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+      >
+        接入文档
+      </a>
+      <a
+        href="/console/services"
+        class="inline-flex h-8 items-center rounded-lg bg-zinc-950 px-3.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
+      >
+        管理全部服务
+      </a>
+    </div>
+  </div>
+
+  <!-- 4 KPI Cards -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {kpis.map((kpi) => (
+      <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{kpi.label}</div>
+        <div class="mt-2 font-mono text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          {kpi.value}
+        </div>
+        <div
+          class={`mt-1.5 font-mono text-[11px] ${
+            kpi.tone === 'positive'
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : 'text-zinc-500 dark:text-zinc-400'
+          }`}
+        >
+          {kpi.delta}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Middle Grid: Traffic Chart + Regional Health -->
+  <div class="mt-5 grid gap-5 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+      <TrafficChart client:load />
+    </div>
+
+    <div class="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <div>
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">区域节点负载</h2>
+          <span class="font-mono text-[11px] text-zinc-400">4 regions</span>
+        </div>
+        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+          各数据平面区域的当前控制面连接与同步水位
+        </p>
+
+        <div class="mt-5 space-y-4">
+          {regions.map((region) => (
+            <div>
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span
+                    class={`h-1.5 w-1.5 rounded-full ${
+                      region.healthy ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  ></span>
+                  <span class="font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                    {region.name}
+                  </span>
+                  <span class="text-[11px] text-zinc-400">{region.desc}</span>
+                </div>
+                <span class="font-mono text-xs text-zinc-600 dark:text-zinc-300">
+                  {region.load}%
+                </span>
+              </div>
+              <div class="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <div
+                  class={`h-full rounded-full ${
+                    region.healthy
+                      ? 'bg-zinc-900 dark:bg-zinc-200'
+                      : 'bg-amber-500'
+                  }`}
+                  style={`width: ${region.load}%`}
+                ></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-5 border-t border-zinc-100 pt-3.5 text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
+        us-west-2 存在 1 个延迟升高服务，
+        <a
+          href="/console/services/noah-audit-pipeline"
+          class="font-medium text-zinc-900 underline underline-offset-4 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+        >
+          查看详情
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Grid: Key Services + Recent Activity -->
+  <div class="mt-5 grid gap-5 lg:grid-cols-12">
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white lg:col-span-7 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">核心服务状态</h2>
+        <a
+          href="/console/services"
+          class="text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+        >
+          查看全部 →
+        </a>
+      </div>
+
+      <div class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+        {MOCK_SERVICES.slice(0, 5).map((svc) => {
+          const meta = STATUS_META[svc.status];
+          return (
+            <a
+              href={`/console/services/${svc.id}`}
+              class="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-900/70"
+            >
+              <div class="min-w-0">
+                <div class="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  {svc.name}
+                </div>
+                <div class="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-zinc-500">
+                  <span>{svc.id}</span>
+                  <span>·</span>
+                  <span>{svc.region}</span>
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-3">
+                <span class="hidden font-mono text-xs text-zinc-500 sm:inline">
+                  {svc.replicas.ready}/{svc.replicas.desired} 副本
+                </span>
+                <span
+                  class={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
+                >
+                  <span class={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}></span>
+                  {meta.label}
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white lg:col-span-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">最近控制面动态</h2>
+        <span class="font-mono text-[11px] text-zinc-400">Audit Feed</span>
+      </div>
+
+      <div class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+        {RECENT_ACTIVITIES.map((act) => (
+          <div class="px-5 py-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span
+                  class={`h-1.5 w-1.5 rounded-full ${
+                    act.status === 'success'
+                      ? 'bg-emerald-500'
+                      : act.status === 'warning'
+                      ? 'bg-amber-500'
+                      : 'bg-blue-500'
+                  }`}
+                ></span>
+                <span class="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  {act.action}
+                </span>
+              </div>
+              <span class="text-[11px] text-zinc-400">{act.time}</span>
+            </div>
+            <div class="mt-1 font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
+              {act.target}
+            </div>
+            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{act.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</ConsoleLayout>

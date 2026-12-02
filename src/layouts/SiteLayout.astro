@@ -1,0 +1,89 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import ThemeToggle from '@/components/ThemeToggle';
+import CommandPalette from '@/components/CommandPalette';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'docs';
+}
+
+const { title, description, activeNav } = Astro.props;
+
+const navLinks = [
+  { href: '/', label: '概览', key: 'home' },
+  { href: '/console', label: '控制台', key: 'console' },
+  { href: '/console/services', label: '服务列表', key: 'services' },
+  { href: '/docs', label: '极简文档', key: 'docs' },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="flex min-h-screen flex-col">
+    <header class="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
+      <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-7">
+          <BrandLogo showBadge />
+          <nav class="hidden items-center gap-1 md:flex" aria-label="主导航">
+            {navLinks.map((link) => (
+              <a
+                href={link.href}
+                class={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  activeNav === link.key
+                    ? 'bg-zinc-100 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50'
+                    : 'text-zinc-600 hover:bg-zinc-100/70 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900/70 dark:hover:text-zinc-100'
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:block">
+            <CommandPalette client:load />
+          </div>
+          <ThemeToggle client:load />
+          <a
+            href="/login"
+            class="hidden h-8 items-center rounded-md px-3 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 sm:inline-flex dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+          >
+            登录
+          </a>
+          <a
+            href="/console"
+            class="inline-flex h-8 items-center rounded-md bg-zinc-950 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          >
+            进入控制台
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-zinc-200/80 bg-zinc-50/50 dark:border-zinc-800/80 dark:bg-zinc-950">
+      <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div>
+          <BrandLogo />
+          <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+            Noah Control Plane · Astro + Tailwind CSS + React 前后端分离控制面站点
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 text-xs text-zinc-500 dark:text-zinc-400">
+          <a href="/console" class="hover:text-zinc-950 dark:hover:text-zinc-100">控制台</a>
+          <a href="/console/services" class="hover:text-zinc-950 dark:hover:text-zinc-100">服务实例</a>
+          <a href="/docs" class="hover:text-zinc-950 dark:hover:text-zinc-100">开发文档</a>
+          <a href="/login" class="hover:text-zinc-950 dark:hover:text-zinc-100">登录</a>
+          <a href="/register" class="hover:text-zinc-950 dark:hover:text-zinc-100">注册</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>

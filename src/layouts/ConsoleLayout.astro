@@ -1,0 +1,207 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
+import ThemeToggle from '@/components/ThemeToggle';
+import CommandPalette from '@/components/CommandPalette';
+
+interface Breadcrumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title?: string;
+  activeMenu?: 'overview' | 'services' | 'docs';
+  breadcrumbs?: Breadcrumb[];
+}
+
+const {
+  title = '控制台 — Noah Control Plane',
+  activeMenu = 'overview',
+  breadcrumbs = [{ label: '控制台' }],
+} = Astro.props;
+
+const navGroups = [
+  {
+    title: '控制面',
+    items: [
+      { key: 'overview', label: '概览总览', href: '/console', tag: null },
+      { key: 'services', label: '服务实例', href: '/console/services', tag: '6' },
+      { key: 'nodes', label: '节点拓扑', href: '/console/services/noah-gateway', tag: null },
+      { key: 'audit', label: '日志与审计', href: '/console/services/noah-audit-pipeline', tag: '1 告警' },
+    ],
+  },
+  {
+    title: '开发者',
+    items: [
+      { key: 'docs', label: '极简文档', href: '/docs', tag: null },
+      { key: 'auth-login', label: '登录界面预览', href: '/login', tag: null },
+      { key: 'auth-reg', label: '注册界面预览', href: '/register', tag: null },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title}>
+  <div class="flex min-h-screen bg-zinc-50/40 dark:bg-zinc-950">
+    <!-- Left Fixed Sidebar (Desktop) -->
+    <aside class="hidden w-60 shrink-0 flex-col border-r border-zinc-200/90 bg-white lg:flex dark:border-zinc-800/90 dark:bg-zinc-950">
+      <div class="flex h-14 items-center justify-between border-b border-zinc-200/80 px-4 dark:border-zinc-800/80">
+        <BrandLogo href="/" />
+        <span class="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          v0.0.4
+        </span>
+      </div>
+
+      <div class="p-3">
+        <WorkspaceSwitcher client:load />
+      </div>
+
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-2" aria-label="控制台侧边栏">
+        {navGroups.map((group) => (
+          <div>
+            <div class="mb-1.5 px-2.5 text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
+              {group.title}
+            </div>
+            <ul class="space-y-0.5">
+              {group.items.map((item) => {
+                const isActive = item.key === activeMenu;
+                return (
+                  <li>
+                    <a
+                      href={item.href}
+                      class={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-zinc-100 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50'
+                          : 'text-zinc-600 hover:bg-zinc-100/70 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {item.tag && (
+                        <span
+                          class={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                            item.tag.includes('告警')
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                              : 'bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                          }`}
+                        >
+                          {item.tag}
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <!-- Bottom User & Status Footer -->
+      <div class="border-t border-zinc-200/80 p-3 dark:border-zinc-800/80">
+        <div class="mb-2.5 flex items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-2.5 py-2 text-[11px] dark:border-zinc-800 dark:bg-zinc-900/50">
+          <span class="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Mock UI Mode
+          </span>
+          <a href="/docs#api-separation" class="font-mono text-blue-600 hover:underline dark:text-blue-400">
+            API 规范
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-mono text-[11px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
+              DN
+            </div>
+            <div class="min-w-0">
+              <div class="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">Dean</div>
+              <div class="truncate font-mono text-[10px] text-zinc-500">dean@airdb.io</div>
+            </div>
+          </div>
+          <a
+            href="/login"
+            class="rounded-md px-2 py-1 text-[11px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+          >
+            退出
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6 dark:border-zinc-800/80 dark:bg-zinc-950/85">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="lg:hidden">
+            <BrandLogo href="/" />
+          </div>
+
+          <nav aria-label="面包屑导航" class="flex items-center gap-1.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
+            {breadcrumbs.map((crumb, idx) => (
+              <>
+                {idx > 0 && <span class="text-zinc-300 dark:text-zinc-700">/</span>}
+                {crumb.href ? (
+                  <a
+                    href={crumb.href}
+                    class="truncate transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+                  >
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span class="truncate font-medium text-zinc-950 dark:text-zinc-100">
+                    {crumb.label}
+                  </span>
+                )}
+              </>
+            ))}
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="hidden items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-[11px] text-zinc-600 md:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            ap-east-1
+          </span>
+          <CommandPalette client:load compact />
+          <ThemeToggle client:load />
+        </div>
+      </header>
+
+      <!-- Mobile Quick Nav Strip -->
+      <div class="flex items-center gap-1 overflow-x-auto border-b border-zinc-200/80 bg-white px-4 py-2 lg:hidden dark:border-zinc-800/80 dark:bg-zinc-950">
+        <a
+          href="/console"
+          class={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
+            activeMenu === 'overview'
+              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              : 'text-zinc-600 dark:text-zinc-400'
+          }`}
+        >
+          概览
+        </a>
+        <a
+          href="/console/services"
+          class={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
+            activeMenu === 'services'
+              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              : 'text-zinc-600 dark:text-zinc-400'
+          }`}
+        >
+          服务实例
+        </a>
+        <a
+          href="/docs"
+          class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          文档
+        </a>
+      </div>
+
+      <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <slot />
+      </main>
+    </div>
+  </div>
+</BaseLayout>

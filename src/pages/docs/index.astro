@@ -1,0 +1,225 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import CodeTabs from '@/components/CodeTabs';
+
+const docNav = [
+  {
+    group: '入门指南',
+    links: [
+      { label: '架构概览', href: '#overview' },
+      { label: '页面与路由清单', href: '#routes' },
+    ],
+  },
+  {
+    group: '前后端分离',
+    links: [
+      { label: '静态交付与 API 解耦', href: '#api-separation' },
+      { label: '鉴权接入预留', href: '#auth' },
+    ],
+  },
+  {
+    group: '快速体验',
+    links: [
+      { label: '控制台总览', href: '/console' },
+      { label: '服务列表页', href: '/console/services' },
+      { label: '服务详情页', href: '/console/services/noah-gateway' },
+    ],
+  },
+];
+
+const toc = [
+  { label: '架构概览', href: '#overview' },
+  { label: '页面与路由清单', href: '#routes' },
+  { label: '前后端分离规范', href: '#api-separation' },
+  { label: '鉴权与后续联调', href: '#auth' },
+];
+
+const apiExampleTabs = [
+  {
+    id: 'env',
+    label: '.env 配置',
+    language: 'bash',
+    code: `# .env
+PUBLIC_API_BASE_URL=https://api.noah.airdb.dev/api/v1
+PUBLIC_APP_ENV=production`,
+  },
+  {
+    id: 'client',
+    label: 'src/lib/api.ts',
+    language: 'ts',
+    code: `import { apiRequest } from '@/lib/api';
+
+// 后续替换 Mock 数据为真实后端请求示例
+export async function listServices(status?: string) {
+  return apiRequest('/services', {
+    params: { status },
+  });
+}`,
+  },
+  {
+    id: 'nginx',
+    label: 'Nginx 反代参考',
+    language: 'nginx',
+    code: `server {
+  listen 80;
+  root /var/www/noah-web/dist;
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  location /api/ {
+    proxy_pass http://noah-backend:8080;
+  }
+}`,
+  },
+];
+
+const routesTable = [
+  { route: '/', name: '控制面首页', layout: 'SiteLayout', desc: '现代 SaaS 产品着陆页、控制台实时窗口预览与快速上手代码' },
+  { route: '/console', name: '控制台总览', layout: 'ConsoleLayout', desc: '核心 KPI、交互式吞吐趋势图、区域负载与动态审计流' },
+  { route: '/console/services', name: '服务列表页', layout: 'ConsoleLayout', desc: '实时搜索、状态与环境筛选、新建服务抽屉预览' },
+  { route: '/console/services/[id]', name: '服务详情页', layout: 'ConsoleLayout', desc: '节点拓扑、声明式 YAML、密钥遮罩环境变量、结构化日志与接入示例' },
+  { route: '/docs', name: '极简文档页', layout: 'SiteLayout', desc: '三栏式极简文档排版：左侧导航、正文规范与右侧锚点目录' },
+  { route: '/login', name: '登录页', layout: 'AuthLayout', desc: '左右分栏极简 SaaS 登录表单与 OIDC/GitHub 入口' },
+  { route: '/register', name: '注册页', layout: 'AuthLayout', desc: '工作区与管理员账号创建界面' },
+];
+---
+
+<SiteLayout
+  title="极简文档 — Noah Control Plane"
+  activeNav="docs"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-10 py-10 lg:grid-cols-12">
+      <!-- Left Doc Sidebar -->
+      <aside class="hidden lg:col-span-2 lg:block">
+        <div class="sticky top-24 space-y-6">
+          {docNav.map((section) => (
+            <div>
+              <div class="mb-2 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
+                {section.group}
+              </div>
+              <ul class="space-y-1 border-l border-zinc-200 dark:border-zinc-800">
+                {section.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      class="-ml-px block border-l border-transparent py-1.5 pl-3 text-xs text-zinc-600 transition-colors hover:border-zinc-900 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-200 dark:hover:text-zinc-100"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      <!-- Center Minimalist Prose Content -->
+      <article class="min-w-0 space-y-12 lg:col-span-8">
+        <header class="border-b border-zinc-200 pb-8 dark:border-zinc-800">
+          <div class="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
+            DOCUMENTATION · v0.0.4
+          </div>
+          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            Noah 控制面架构与开发指南
+          </h1>
+          <p class="mt-3 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+            本文档说明 <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-900 dark:bg-zinc-900 dark:text-zinc-200">noah-web</code> 的前端目录组织、现代 SaaS 极简设计系统，以及后续无缝接入后端 REST/gRPC 网关的约定方式。
+          </p>
+        </header>
+
+        <section id="overview" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            架构概览
+          </h2>
+          <p class="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+            项目基于 <strong>Astro 5</strong> + <strong>Tailwind CSS v4</strong> + <strong>React 19</strong> 构建，采用 Islands（孤岛）架构：页面骨架、侧边栏、文档排版与首屏布局均由 Astro 静态生成，零冗余客户端 JS；而数据过滤、图表交互、命令面板（<code class="font-mono text-xs">⌘K</code>）、标签切换与表单抽屉则由轻量 React 组件按需水合。
+          </p>
+
+          <div class="rounded-xl border border-blue-500/20 bg-blue-500/[0.06] p-4 text-xs leading-6 text-zinc-700 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-zinc-300">
+            <strong class="font-semibold text-blue-700 dark:text-blue-300">当前阶段说明：</strong>
+            所有页面聚焦于视觉体系与交互体验打磨，暂未绑定真实后端鉴权与数据库接口，数据统一由 <code class="font-mono">src/data/mock.ts</code> 提供。
+          </div>
+        </section>
+
+        <section id="routes" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            页面与路由清单
+          </h2>
+          <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+                    <th class="px-4 py-2.5 font-medium">路由路径</th>
+                    <th class="px-4 py-2.5 font-medium">页面名称</th>
+                    <th class="px-4 py-2.5 font-medium">布局壳</th>
+                    <th class="px-4 py-2.5 font-medium">职责说明</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                  {routesTable.map((row) => (
+                    <tr class="bg-white dark:bg-zinc-950">
+                      <td class="px-4 py-3 font-mono font-medium text-blue-600 dark:text-blue-400">
+                        <a href={row.route.includes('[id]') ? '/console/services/noah-gateway' : row.route} class="hover:underline">
+                          {row.route}
+                        </a>
+                      </td>
+                      <td class="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">{row.name}</td>
+                      <td class="px-4 py-3 font-mono text-zinc-500">{row.layout}</td>
+                      <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{row.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="api-separation" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            前后端分离规范
+          </h2>
+          <p class="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+            <code class="font-mono text-xs">astro.config.mjs</code> 已配置为 <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-900">output: 'static'</code>。执行 <code class="font-mono text-xs">pnpm build</code> 后输出的 <code class="font-mono text-xs">dist/</code> 目录可直接托管在对象存储、Cloudflare Pages、Vercel 或 Nginx 上，通过同源反代或 CORS 与后端控制面 API 通信。
+          </p>
+
+          <CodeTabs client:load title="前后端联调配置参考" tabs={apiExampleTabs} />
+        </section>
+
+        <section id="auth" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            鉴权与后续联调
+          </h2>
+          <p class="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+            当后端鉴权接口准备就绪时，只需在 <code class="font-mono text-xs">src/lib/api.ts</code> 中注入 Bearer Token 或启用 <code class="font-mono text-xs">credentials: 'include'</code>（Cookie Session），并将 <code class="font-mono text-xs">AuthForm.tsx</code> 的提交回调指向真实登录/注册端点，即可完成从 UI 原型到生产控制面的平滑切换。
+          </p>
+        </section>
+      </article>
+
+      <!-- Right Table of Contents -->
+      <aside class="hidden lg:col-span-2 lg:block">
+        <div class="sticky top-24">
+          <div class="mb-2.5 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
+            本页目录
+          </div>
+          <ul class="space-y-2 text-xs">
+            {toc.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</SiteLayout>
