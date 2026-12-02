@@ -5,20 +5,16 @@
 
 version: 2
 updates:
-  - package-ecosystem: "pnpm" # See documentation for possible values
+  - package-ecosystem: "npm" # npm 生态同时支持 npm / yarn / pnpm（自动识别 pnpm-lock.yaml）
     directory: "/" # Location of package manifests
     schedule:
       interval: "monthly"
-    # 锁定版本更新策略，避免破坏性大版本自动升级
-    versioning-strategy: increase
+    # 更新依赖并同步更新 package.json 版本范围
+    versioning-strategy: "increase"
     commit-message:
-      prefix: deps
-    # 允许更新所有依赖
+      prefix: "deps"
+    # 允许更新所有依赖（必须为数组格式）
     allow:
-      dependency-type: all
-    # 限制一次最多打开5个PR，防止批量冲突
-    pull-requests:
-      maximum-pull-requests: 5
-    # 使用更高版本pnpm适配现代lock
-    runtime:
-      pnpm: "latest"
+      - dependency-type: "all"
+    # 限制一次最多打开 5 个 PR，防止批量冲突
+    open-pull-requests-limit: 5
