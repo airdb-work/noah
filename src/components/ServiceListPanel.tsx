@@ -15,6 +15,7 @@ import {
   type ServiceInstance,
   type ServiceStatus,
 } from '@/data/mock';
+import { withBase } from '@/lib/url';
 
 const STATUS_OPTIONS: Array<{ value: 'all' | ServiceStatus; label: string }> = [
   { value: 'all', label: '全部状态' },
@@ -215,7 +216,7 @@ export default function ServiceListPanel() {
                     >
                       <td className="px-4 py-3.5">
                         <a
-                          href={`/console/services/${svc.id}`}
+                          href={withBase(`/console/services/${svc.id}`)}
                           className="flex items-start gap-3"
                         >
                           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-zinc-300 group-hover:bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">

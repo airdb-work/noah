@@ -2,6 +2,7 @@
 import ConsoleLayout from '@/layouts/ConsoleLayout.astro';
 import ServiceDetailTabs from '@/components/ServiceDetailTabs';
 import { MOCK_SERVICES, STATUS_META, type ServiceInstance } from '@/data/mock';
+import { withBase } from '@/lib/url';
 
 export function getStaticPaths() {
   return MOCK_SERVICES.map((service) => ({
@@ -61,7 +62,7 @@ const statusMeta = STATUS_META[service.status];
       </div>
 
       <a
-        href="/console/services"
+        href={withBase('/console/services')}
         class="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
       >
         ← 返回列表

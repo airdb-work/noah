@@ -2,6 +2,7 @@
 import ConsoleLayout from '@/layouts/ConsoleLayout.astro';
 import TrafficChart from '@/components/TrafficChart';
 import { MOCK_SERVICES, RECENT_ACTIVITIES, STATUS_META } from '@/data/mock';
+import { withBase } from '@/lib/url';
 
 const runningCount = MOCK_SERVICES.filter((s) => s.status === 'running').length;
 const totalReady = MOCK_SERVICES.reduce((acc, s) => acc + s.replicas.ready, 0);
@@ -61,13 +62,13 @@ const regions = [
 
     <div class="flex items-center gap-2">
       <a
-        href="/docs"
+        href={withBase('/docs')}
         class="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
       >
         接入文档
       </a>
       <a
-        href="/console/services"
+        href={withBase('/console/services')}
         class="inline-flex h-8 items-center rounded-lg bg-zinc-950 px-3.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
       >
         管理全部服务
@@ -149,7 +150,7 @@ const regions = [
       <div class="mt-5 border-t border-zinc-100 pt-3.5 text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
         us-west-2 存在 1 个延迟升高服务，
         <a
-          href="/console/services/noah-audit-pipeline"
+          href={withBase('/console/services/noah-audit-pipeline')}
           class="font-medium text-zinc-900 underline underline-offset-4 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
         >
           查看详情
@@ -164,7 +165,7 @@ const regions = [
       <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
         <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">核心服务状态</h2>
         <a
-          href="/console/services"
+          href={withBase('/console/services')}
           class="text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           查看全部 →
@@ -176,7 +177,7 @@ const regions = [
           const meta = STATUS_META[svc.status];
           return (
             <a
-              href={`/console/services/${svc.id}`}
+              href={withBase(`/console/services/${svc.id}`)}
               class="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-900/70"
             >
               <div class="min-w-0">

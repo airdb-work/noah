@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import BrandLogo from '@/components/BrandLogo.astro';
 import ThemeToggle from '@/components/ThemeToggle';
+import { withBase } from '@/lib/url';
 
 interface Props {
   title?: string;
@@ -49,8 +50,8 @@ SYNC REV   #4821 converged across 4 regions</code></pre>
       <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
         <span>© {new Date().getFullYear()} Noah Control Plane</span>
         <div class="flex items-center gap-4">
-          <a href="/" class="hover:text-zinc-950 dark:hover:text-zinc-100">返回首页</a>
-          <a href="/docs" class="hover:text-zinc-950 dark:hover:text-zinc-100">架构文档</a>
+          <a href={withBase('/')} class="hover:text-zinc-950 dark:hover:text-zinc-100">返回首页</a>
+          <a href={withBase('/docs')} class="hover:text-zinc-950 dark:hover:text-zinc-100">架构文档</a>
         </div>
       </div>
     </div>
@@ -62,7 +63,7 @@ SYNC REV   #4821 converged across 4 regions</code></pre>
           <BrandLogo />
         </div>
         <a
-          href="/"
+          href={withBase('/')}
           class="hidden text-xs font-medium text-zinc-500 hover:text-zinc-950 lg:inline-flex dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           ← 返回首页

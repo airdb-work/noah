@@ -1,4 +1,6 @@
 ---
+import { withBase } from '@/lib/url';
+
 interface Props {
   href?: string;
   showBadge?: boolean;
@@ -7,7 +9,7 @@ interface Props {
 const { href = '/', showBadge = false } = Astro.props;
 ---
 
-<a href={href} class="inline-flex items-center gap-2.5 group">
+<a href={withBase(href)} class="inline-flex items-center gap-2.5 group">
   <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white shadow-xs transition-transform group-hover:scale-[1.03] dark:bg-zinc-50 dark:text-zinc-950">
     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none">
       <path

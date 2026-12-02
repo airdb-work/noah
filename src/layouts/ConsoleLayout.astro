@@ -4,6 +4,7 @@ import BrandLogo from '@/components/BrandLogo.astro';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import CommandPalette from '@/components/CommandPalette';
+import { withBase } from '@/lib/url';
 
 interface Breadcrumb {
   label: string;
@@ -26,18 +27,18 @@ const navGroups = [
   {
     title: '控制面',
     items: [
-      { key: 'overview', label: '概览总览', href: '/console', tag: null },
-      { key: 'services', label: '服务实例', href: '/console/services', tag: '6' },
-      { key: 'nodes', label: '节点拓扑', href: '/console/services/noah-gateway', tag: null },
-      { key: 'audit', label: '日志与审计', href: '/console/services/noah-audit-pipeline', tag: '1 告警' },
+      { key: 'overview', label: '概览总览', href: withBase('/console'), tag: null },
+      { key: 'services', label: '服务实例', href: withBase('/console/services'), tag: '6' },
+      { key: 'nodes', label: '节点拓扑', href: withBase('/console/services/noah-gateway'), tag: null },
+      { key: 'audit', label: '日志与审计', href: withBase('/console/services/noah-audit-pipeline'), tag: '1 告警' },
     ],
   },
   {
     title: '开发者',
     items: [
-      { key: 'docs', label: '极简文档', href: '/docs', tag: null },
-      { key: 'auth-login', label: '登录界面预览', href: '/login', tag: null },
-      { key: 'auth-reg', label: '注册界面预览', href: '/register', tag: null },
+      { key: 'docs', label: '极简文档', href: withBase('/docs'), tag: null },
+      { key: 'auth-login', label: '登录界面预览', href: withBase('/login'), tag: null },
+      { key: 'auth-reg', label: '注册界面预览', href: withBase('/register'), tag: null },
     ],
   },
 ];
@@ -105,7 +106,7 @@ const navGroups = [
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
             Mock UI Mode
           </span>
-          <a href="/docs#api-separation" class="font-mono text-blue-600 hover:underline dark:text-blue-400">
+          <a href={withBase('/docs#api-separation')} class="font-mono text-blue-600 hover:underline dark:text-blue-400">
             API 规范
           </a>
         </div>
@@ -121,7 +122,7 @@ const navGroups = [
             </div>
           </div>
           <a
-            href="/login"
+            href={withBase('/login')}
             class="rounded-md px-2 py-1 text-[11px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
           >
             退出
@@ -144,7 +145,7 @@ const navGroups = [
                 {idx > 0 && <span class="text-zinc-300 dark:text-zinc-700">/</span>}
                 {crumb.href ? (
                   <a
-                    href={crumb.href}
+                    href={withBase(crumb.href)}
                     class="truncate transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
                   >
                     {crumb.label}
@@ -172,7 +173,7 @@ const navGroups = [
       <!-- Mobile Quick Nav Strip -->
       <div class="flex items-center gap-1 overflow-x-auto border-b border-zinc-200/80 bg-white px-4 py-2 lg:hidden dark:border-zinc-800/80 dark:bg-zinc-950">
         <a
-          href="/console"
+          href={withBase('/console')}
           class={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
             activeMenu === 'overview'
               ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
@@ -182,7 +183,7 @@ const navGroups = [
           概览
         </a>
         <a
-          href="/console/services"
+          href={withBase('/console/services')}
           class={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
             activeMenu === 'services'
               ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
@@ -192,7 +193,7 @@ const navGroups = [
           服务实例
         </a>
         <a
-          href="/docs"
+          href={withBase('/docs')}
           class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-400"
         >
           文档

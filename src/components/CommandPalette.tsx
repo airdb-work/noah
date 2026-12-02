@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { MOCK_SERVICES, STATUS_META } from '@/data/mock';
+import { withBase } from '@/lib/url';
 
 interface CommandItem {
   id: string;
@@ -193,7 +194,7 @@ export default function CommandPalette({ compact = false }: { compact?: boolean 
                       {groupItems.map((item) => (
                         <a
                           key={item.id}
-                          href={item.href}
+                          href={withBase(item.href)}
                           onClick={() => setOpen(false)}
                           className="group flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900"
                         >

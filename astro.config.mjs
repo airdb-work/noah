@@ -3,6 +3,8 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  site: 'https://airdb.com',
+  base: '/noah-web',
   output: 'static',
   integrations: [react()],
   vite: {

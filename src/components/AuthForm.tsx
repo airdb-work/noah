@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
+import { withBase } from '@/lib/url';
 
 export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login';
@@ -18,7 +19,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       setSubmitting(false);
       setDone(true);
       setTimeout(() => {
-        window.location.href = '/console';
+        window.location.href = withBase('/console');
       }, 650);
     }, 450);
   };
@@ -44,7 +45,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
-          onClick={() => (window.location.href = '/console')}
+          onClick={() => (window.location.href = withBase('/console'))}
           className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -54,7 +55,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </button>
         <button
           type="button"
-          onClick={() => (window.location.href = '/console')}
+          onClick={() => (window.location.href = withBase('/console'))}
           className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           <Mail className="h-4 w-4" />
@@ -121,7 +122,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             </label>
             {isLogin && (
               <a
-                href="/docs#auth"
+                href={withBase('/docs#auth')}
                 className="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
               >
                 忘记密码？
@@ -171,7 +172,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       <p className="mt-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
         {isLogin ? '还没有 Noah 账号？' : '已经有账号了？'}{' '}
         <a
-          href={isLogin ? '/register' : '/login'}
+          href={withBase(isLogin ? '/register' : '/login')}
           className="font-medium text-zinc-950 underline underline-offset-4 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
         >
           {isLogin ? '立即注册' : '返回登录'}

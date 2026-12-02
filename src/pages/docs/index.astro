@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '@/layouts/SiteLayout.astro';
 import CodeTabs from '@/components/CodeTabs';
+import { withBase } from '@/lib/url';
 
 const docNav = [
   {
@@ -104,7 +105,7 @@ const routesTable = [
                 {section.links.map((link) => (
                   <li>
                     <a
-                      href={link.href}
+                      href={withBase(link.href)}
                       class="-ml-px block border-l border-transparent py-1.5 pl-3 text-xs text-zinc-600 transition-colors hover:border-zinc-900 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-200 dark:hover:text-zinc-100"
                     >
                       {link.label}
@@ -164,7 +165,7 @@ const routesTable = [
                   {routesTable.map((row) => (
                     <tr class="bg-white dark:bg-zinc-950">
                       <td class="px-4 py-3 font-mono font-medium text-blue-600 dark:text-blue-400">
-                        <a href={row.route.includes('[id]') ? '/console/services/noah-gateway' : row.route} class="hover:underline">
+                        <a href={withBase(row.route.includes('[id]') ? '/console/services/noah-gateway' : row.route)} class="hover:underline">
                           {row.route}
                         </a>
                       </td>

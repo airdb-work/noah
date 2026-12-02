@@ -2,6 +2,7 @@
 import SiteLayout from '@/layouts/SiteLayout.astro';
 import CodeTabs from '@/components/CodeTabs';
 import { MOCK_SERVICES, STATUS_META } from '@/data/mock';
+import { withBase } from '@/lib/url';
 
 const quickstartTabs = [
   {
@@ -74,7 +75,7 @@ const capabilities = [
     <div class="relative mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
       <div class="mx-auto max-w-3xl text-center">
         <a
-          href="/docs"
+          href={withBase('/docs')}
           class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 shadow-2xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700"
         >
           <span class="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
@@ -93,19 +94,19 @@ const capabilities = [
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="/console"
+            href={withBase('/console')}
             class="inline-flex h-10 items-center justify-center rounded-lg bg-zinc-950 px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             进入控制台
           </a>
           <a
-            href="/console/services"
+            href={withBase('/console/services')}
             class="inline-flex h-10 items-center justify-center rounded-lg border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             查看服务列表
           </a>
           <a
-            href="/docs"
+            href={withBase('/docs')}
             class="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             阅读极简文档 →
@@ -139,16 +140,16 @@ const capabilities = [
                 airdb / production
               </div>
               <div class="mt-4 space-y-1 text-xs">
-                <a href="/console" class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
+                <a href={withBase('/console')} class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
                   概览总览
                 </a>
-                <a href="/console/services" class="block rounded-md bg-zinc-100 px-2.5 py-1.5 font-medium text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50">
+                <a href={withBase('/console/services')} class="block rounded-md bg-zinc-100 px-2.5 py-1.5 font-medium text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50">
                   服务实例
                 </a>
-                <a href="/console/services/noah-gateway" class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
+                <a href={withBase('/console/services/noah-gateway')} class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
                   节点拓扑
                 </a>
-                <a href="/docs" class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
+                <a href={withBase('/docs')} class="block rounded-md px-2.5 py-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100">
                   API 文档
                 </a>
               </div>
@@ -175,7 +176,7 @@ const capabilities = [
                   const meta = STATUS_META[svc.status];
                   return (
                     <a
-                      href={`/console/services/${svc.id}`}
+                      href={withBase(`/console/services/${svc.id}`)}
                       class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
                     >
                       <div class="flex min-w-0 items-center gap-2.5">
@@ -262,13 +263,13 @@ const capabilities = [
 
         <div class="mt-7 flex items-center gap-3">
           <a
-            href="/docs"
+            href={withBase('/docs')}
             class="inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-4 text-xs font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             查看完整文档
           </a>
           <a
-            href="/register"
+            href={withBase('/register')}
             class="inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             预览注册流程 →

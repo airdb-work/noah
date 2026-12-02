@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import BrandLogo from '@/components/BrandLogo.astro';
 import ThemeToggle from '@/components/ThemeToggle';
 import CommandPalette from '@/components/CommandPalette';
+import { withBase } from '@/lib/url';
 
 interface Props {
   title?: string;
@@ -13,10 +14,10 @@ interface Props {
 const { title, description, activeNav } = Astro.props;
 
 const navLinks = [
-  { href: '/', label: '概览', key: 'home' },
-  { href: '/console', label: '控制台', key: 'console' },
-  { href: '/console/services', label: '服务列表', key: 'services' },
-  { href: '/docs', label: '极简文档', key: 'docs' },
+  { href: withBase('/'), label: '概览', key: 'home' },
+  { href: withBase('/console'), label: '控制台', key: 'console' },
+  { href: withBase('/console/services'), label: '服务列表', key: 'services' },
+  { href: withBase('/docs'), label: '极简文档', key: 'docs' },
 ];
 ---
 
@@ -48,13 +49,13 @@ const navLinks = [
           </div>
           <ThemeToggle client:load />
           <a
-            href="/login"
+            href={withBase('/login')}
             class="hidden h-8 items-center rounded-md px-3 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 sm:inline-flex dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
           >
             登录
           </a>
           <a
-            href="/console"
+            href={withBase('/console')}
             class="inline-flex h-8 items-center rounded-md bg-zinc-950 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             进入控制台
@@ -77,11 +78,11 @@ const navLinks = [
         </div>
 
         <div class="flex flex-wrap items-center gap-5 text-xs text-zinc-500 dark:text-zinc-400">
-          <a href="/console" class="hover:text-zinc-950 dark:hover:text-zinc-100">控制台</a>
-          <a href="/console/services" class="hover:text-zinc-950 dark:hover:text-zinc-100">服务实例</a>
-          <a href="/docs" class="hover:text-zinc-950 dark:hover:text-zinc-100">开发文档</a>
-          <a href="/login" class="hover:text-zinc-950 dark:hover:text-zinc-100">登录</a>
-          <a href="/register" class="hover:text-zinc-950 dark:hover:text-zinc-100">注册</a>
+          <a href={withBase('/console')} class="hover:text-zinc-950 dark:hover:text-zinc-100">控制台</a>
+          <a href={withBase('/console/services')} class="hover:text-zinc-950 dark:hover:text-zinc-100">服务实例</a>
+          <a href={withBase('/docs')} class="hover:text-zinc-950 dark:hover:text-zinc-100">开发文档</a>
+          <a href={withBase('/login')} class="hover:text-zinc-950 dark:hover:text-zinc-100">登录</a>
+          <a href={withBase('/register')} class="hover:text-zinc-950 dark:hover:text-zinc-100">注册</a>
         </div>
       </div>
     </footer>
