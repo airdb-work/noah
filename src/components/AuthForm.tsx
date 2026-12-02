@@ -1,5 +1,15 @@
-import { useState, type SubmitEvent } from 'react';
-import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
+import { useEffect, useState, type SubmitEvent } from 'react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Mail,
+} from 'lucide-react';
+import { getGithubLoginUrl } from '@/lib/api';
 import { withBase } from '@/lib/url';
 
 export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -10,7 +20,29 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [password, setPassword] = useState('••••••••••••');
   const [showPwd, setShowPwd] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [githubLoading, setGithubLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [oauthError, setOauthError] = useState<string | null>(null);
+  const [nextPath, setNextPath] = useState('/console');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get('error');
+    const errDesc = params.get('error_description');
+    const next = params.get('next');
+    if (err) {
+      setOauthError(errDesc || `GitHub 登录失败：${err}`);
+    }
+    if (next && next.startsWith('/')) {
+      setNextPath(next);
+    }
+  }, []);
+
+  const handleGithubLogin = () => {
+    setOauthError(null);
+    setGithubLoading(true);
+    window.location.href = getGithubLoginUrl(nextPath);
+  };
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -19,7 +51,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       setSubmitting(false);
       setDone(true);
       setTimeout(() => {
-        window.location.href = withBase('/console');
+        window.location.href = withBase(nextPath);
       }, 650);
     }, 450);
   };
@@ -36,30 +68,48 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </h1>
         <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
           {isLogin
-            ? '当前为前端样式预览，点击登录将直接进入控制台界面。'
-            : '几秒内初始化你的多环境控制面与声明式服务空间。'}
+            ? '支持通过 GitHub OAuth 授权登录，或使用工作邮箱继续。'
+            : '推荐使用 GitHub 一键授权创建工作区，几秒内进入控制面。'}
         </p>
       </div>
 
-      {/* OAuth / SSO Quick Actions */}
-      <div className="grid grid-cols-2 gap-2.5">
+      {oauthError && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-700 dark:text-rose-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{oauthError}</span>
+        </div>
+      )}
+
+      {/* Primary GitHub OAuth Action */}
+      <div className="space-y-2.5">
         <button
           type="button"
-          onClick={() => (window.location.href = withBase('/console'))}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          disabled={githubLoading}
+          onClick={handleGithubLogin}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 text-xs font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:opacity-70 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-          </svg>
-          GitHub
+          {githubLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>正在跳转到 GitHub 授权...</span>
+            </>
+          ) : (
+            <>
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <span>{isLogin ? '使用 GitHub 登录' : '使用 GitHub 快速注册'}</span>
+            </>
+          )}
         </button>
+
         <button
           type="button"
-          onClick={() => (window.location.href = withBase('/console'))}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          onClick={() => (window.location.href = withBase(nextPath))}
+          className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
-          <Mail className="h-4 w-4" />
-          OIDC / SSO
+          <Mail className="h-3.5 w-3.5" />
+          <span>暂不登录，直接预览控制台</span>
         </button>
       </div>
 
@@ -151,19 +201,19 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <button
           type="submit"
           disabled={submitting || done}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-70 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-900 transition-colors hover:bg-zinc-100 disabled:opacity-70 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
         >
           {done ? (
             <>
-              <CheckCircle2 className="h-4 w-4 text-emerald-400 dark:text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
               正在进入控制台...
             </>
           ) : submitting ? (
             '验证中...'
           ) : (
             <>
-              <span>{isLogin ? '登录控制台' : '创建并进入控制台'}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{isLogin ? '使用邮箱登录（演示）' : '使用邮箱创建（演示）'}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </>
           )}
         </button>

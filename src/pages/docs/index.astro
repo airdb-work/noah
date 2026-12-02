@@ -41,7 +41,7 @@ const apiExampleTabs = [
     label: '.env 配置',
     language: 'bash',
     code: `# .env
-PUBLIC_API_BASE_URL=https://api.noah.airdb.dev/api/v1
+PUBLIC_API_BASE_URL=https://aid.run/api/v1
 PUBLIC_APP_ENV=production`,
   },
   {
@@ -82,8 +82,9 @@ const routesTable = [
   { route: '/console/services', name: '服务列表页', layout: 'ConsoleLayout', desc: '实时搜索、状态与环境筛选、新建服务抽屉预览' },
   { route: '/console/services/[id]', name: '服务详情页', layout: 'ConsoleLayout', desc: '节点拓扑、声明式 YAML、密钥遮罩环境变量、结构化日志与接入示例' },
   { route: '/docs', name: '极简文档页', layout: 'SiteLayout', desc: '三栏式极简文档排版：左侧导航、正文规范与右侧锚点目录' },
-  { route: '/login', name: '登录页', layout: 'AuthLayout', desc: '左右分栏极简 SaaS 登录表单与 OIDC/GitHub 入口' },
+  { route: '/login', name: '登录页', layout: 'AuthLayout', desc: '左右分栏极简 SaaS 登录表单与 GitHub OAuth 入口' },
   { route: '/register', name: '注册页', layout: 'AuthLayout', desc: '工作区与管理员账号创建界面' },
+  { route: '/auth/callback', name: 'OAuth 回调页', layout: 'AuthLayout', desc: '承接后端 GitHub OAuth 重定向（兼容 token / ticket / Cookie）' },
 ];
 ---
 
@@ -193,10 +194,10 @@ const routesTable = [
 
         <section id="auth" class="scroll-mt-24 space-y-4">
           <h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            鉴权与后续联调
+            GitHub OAuth 联调约定
           </h2>
           <p class="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
-            当后端鉴权接口准备就绪时，只需在 <code class="font-mono text-xs">src/lib/api.ts</code> 中注入 Bearer Token 或启用 <code class="font-mono text-xs">credentials: 'include'</code>（Cookie Session），并将 <code class="font-mono text-xs">AuthForm.tsx</code> 的提交回调指向真实登录/注册端点，即可完成从 UI 原型到生产控制面的平滑切换。
+            前端已对接 <code class="font-mono text-xs">https://aid.run/api/v1</code>：点击 GitHub 登录将跳转至 <code class="font-mono text-xs">GET /api/v1/auth/github/login?redirect=https://airdb.com/noah-web/auth/callback</code>；后端完成 <code class="font-mono text-xs">https://aid.run/api/v1/auth/github/callback</code> 回调后，可携带 <code class="font-mono text-xs">?token=</code> / <code class="font-mono text-xs">?ticket=</code> 或写入跨域 Cookie 跳转回前端回调页。
           </p>
         </section>
       </article>

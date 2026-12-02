@@ -4,6 +4,7 @@ import BrandLogo from '@/components/BrandLogo.astro';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import CommandPalette from '@/components/CommandPalette';
+import HeaderUserMenu from '@/components/HeaderUserMenu';
 import { withBase } from '@/lib/url';
 
 interface Breadcrumb {
@@ -98,37 +99,6 @@ const navGroups = [
           </div>
         ))}
       </nav>
-
-      <!-- Bottom User & Status Footer -->
-      <div class="border-t border-zinc-200/80 p-3 dark:border-zinc-800/80">
-        <div class="mb-2.5 flex items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-2.5 py-2 text-[11px] dark:border-zinc-800 dark:bg-zinc-900/50">
-          <span class="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-            Mock UI Mode
-          </span>
-          <a href={withBase('/docs#api-separation')} class="font-mono text-blue-600 hover:underline dark:text-blue-400">
-            API 规范
-          </a>
-        </div>
-
-        <div class="flex items-center justify-between px-1">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-mono text-[11px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
-              DN
-            </div>
-            <div class="min-w-0">
-              <div class="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">Dean</div>
-              <div class="truncate font-mono text-[10px] text-zinc-500">dean@airdb.io</div>
-            </div>
-          </div>
-          <a
-            href={withBase('/login')}
-            class="rounded-md px-2 py-1 text-[11px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-          >
-            退出
-          </a>
-        </div>
-      </div>
     </aside>
 
     <!-- Main Workspace Area -->
@@ -167,6 +137,7 @@ const navGroups = [
           </span>
           <CommandPalette client:load compact />
           <ThemeToggle client:load />
+          <HeaderUserMenu client:load variant="console" />
         </div>
       </header>
 

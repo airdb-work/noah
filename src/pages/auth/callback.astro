@@ -1,0 +1,8 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import AuthCallback from '@/components/AuthCallback';
+---
+
+<AuthLayout title="GitHub 登录回调 — Noah Control Plane">
+  <AuthCallback client:load />
+</AuthLayout>
