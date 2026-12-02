@@ -3,6 +3,7 @@
   "type": "module",
   "version": "0.0.4",
   "private": true,
+  "packageManager": "pnpm@12.25.1",
   "description": "Noah Control Plane Web UI (Astro + Tailwind CSS + React)",
   "scripts": {
     "dev": "astro dev",
