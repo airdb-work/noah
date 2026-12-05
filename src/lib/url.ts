@@ -2,7 +2,7 @@ const RAW_BASE = import.meta.env.BASE_URL || '/';
 const NORMALIZED_BASE = RAW_BASE.endsWith('/') ? RAW_BASE.slice(0, -1) : RAW_BASE;
 
 /**
- * 为站内路由和静态资源自动拼接 Astro 配置的 base 路径（如 /noah-web）
+ * 为站内路由和静态资源自动拼接 Astro 配置的 base 路径（如 /noah）
  */
 export function withBase(path: string): string {
   if (!path) return NORMALIZED_BASE || '/';

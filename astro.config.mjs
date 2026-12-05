@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://airdb.com',
-  base: '/noah-web',
+  base: '/noah',
   output: 'static',
   integrations: [react()],
   vite: {

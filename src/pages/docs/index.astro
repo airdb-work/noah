@@ -63,7 +63,7 @@ export async function listServices(status?: string) {
     language: 'nginx',
     code: `server {
   listen 80;
-  root /var/www/noah-web/dist;
+  root /var/www/noah/dist;
 
   location / {
     try_files $uri $uri/ /index.html;
@@ -129,7 +129,7 @@ const routesTable = [
             Noah 控制面架构与开发指南
           </h1>
           <p class="mt-3 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
-            本文档说明 <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-900 dark:bg-zinc-900 dark:text-zinc-200">noah-web</code> 的前端目录组织、现代 SaaS 极简设计系统，以及后续无缝接入后端 REST/gRPC 网关的约定方式。
+            本文档说明 <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-900 dark:bg-zinc-900 dark:text-zinc-200">noah</code> 的前端目录组织、现代 SaaS 极简设计系统，以及后续无缝接入后端 REST/gRPC 网关的约定方式。
           </p>
         </header>
 
@@ -197,7 +197,7 @@ const routesTable = [
             GitHub OAuth 联调约定
           </h2>
           <p class="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
-            前端已对接 <code class="font-mono text-xs">https://aid.run/api/v1</code>：点击 GitHub 登录将跳转至 <code class="font-mono text-xs">GET /api/v1/auth/github/login?redirect=https://airdb.com/noah-web/auth/callback</code>；后端完成 <code class="font-mono text-xs">https://aid.run/api/v1/auth/github/callback</code> 回调后，可携带 <code class="font-mono text-xs">?token=</code> / <code class="font-mono text-xs">?ticket=</code> 或写入跨域 Cookie 跳转回前端回调页。
+            前端已对接 <code class="font-mono text-xs">https://aid.run/api/v1</code>：点击 GitHub 登录将跳转至 <code class="font-mono text-xs">GET /api/v1/auth/github/login?redirect=https://airdb.com/noah/auth/callback</code>；后端完成 <code class="font-mono text-xs">https://aid.run/api/v1/auth/github/callback</code> 回调后，可携带 <code class="font-mono text-xs">?token=</code> / <code class="font-mono text-xs">?ticket=</code> 或写入跨域 Cookie 跳转回前端回调页。
           </p>
         </section>
       </article>

@@ -1,4 +1,4 @@
-SERVICE := noah-web
+SERVICE := noah
 
 all: help
 
